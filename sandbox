@@ -15,6 +15,7 @@ usage() {
 Usage: ./sandbox COMMAND
 
 Commands:
+  update [--check|--test|--rebuild] [--tools]  Check or apply tested releases
   build                            Build or rebuild the image
   up                               Start or apply configuration to the sandbox
   down                             Stop without deleting persistent volumes
@@ -63,6 +64,9 @@ case "${command_name}" in
   help|-h|--help|"")
     usage
     exit 0
+    ;;
+  update)
+    AGENT_SANDBOX_DIR="$project_dir" exec node "${project_dir}/scripts/update.cjs" "$@"
     ;;
   test)
     exec node --test "${project_dir}"/tests/*.test.cjs

@@ -671,14 +671,29 @@ not needed.
 
 ## Upgrade tools
 
-Tool versions are pinned in the selected environment file. Update the desired
-version and then rebuild:
+Run `./sandbox update` to check stable releases and apply the updates. The command needs Docker Compose, Node.js, npm, curl and an authenticated GitHub CLI. It checks Codex, Claude Code, Pi, Moshi, Herdr and the Camunda CLI. If the sandbox mounts the shared Pi configuration, it also checks pi-web-access and pi-subagents.
 
-```bash
-./sandbox build
-./sandbox up
-./sandbox moshi-install
-```
+| Command | Result |
+| --- | --- |
+| `./sandbox update --check` | Lists new releases and compares the active agents with the selected versions. |
+| `./sandbox update --test` | Builds and tests a disposable image without a deployment. |
+| `./sandbox update --rebuild` | Rebuilds and applies the image even when the versions match. |
+| `./sandbox update --tools` | Includes GitHub CLI, uv, Tree-sitter, eza, zoxide, tmux, Neovim, Starship and fd. |
+
+Use `--tools` with `--check` or `--test` to inspect this larger set. The updater leaves language versions and shell plugin revisions under manual control. It checks the release digests for tools that the Dockerfile verifies with SHA-256.
+
+**Caution.** Save your work before an update. The updater checks for active agent sessions, but a container restart ends any other processes in the sandbox.
+
+The command tests SSH, agent versions and hooks in a temporary container. For a shared Pi setup, it also tests the renderer and profile. The tests use an empty home directory. After a successful test, the updater changes local version pins and starts the new image with the existing volumes. If the health or agent checks fail, the updater restores the previous image and pins. It leaves the repository templates and Mac executables unchanged.
+
+The updater stops before deployment if Compose would apply pending changes
+to mounts or ports. It also checks whether the Moshi hooks match the startup
+configuration. The shared Pi profile excludes the Pi hook. Other installations
+expect hooks for Codex, Claude and Pi.
+
+The sandbox image stores its own Pi and add-on versions. The shared renderer
+and themes still come from the read-only mount. The updater leaves the Mac’s
+Pi version and settings alone.
 
 When upgrading an older checkout, copy any newly introduced version variables
 from `.env.example` into your selected environment file before building.
