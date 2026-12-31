@@ -151,6 +151,26 @@ other client state remain independent in the `agent-home` volume.
 Pi also discovers the shared collection at `/home/agent/.agents/skills`.
 It does not need another bind mount.
 
+### Moshi with read-only skills
+
+Moshi installs its visuals skill with the Claude and Codex hooks. If you share
+read-only skills, give Moshi a temporary directory for each agent. Otherwise,
+the hook installer fails when it tries to write to the host collection.
+
+1. Create an empty `moshi-visuals` directory in the host collection.
+2. Add the following array to `services.sandbox.tmpfs` in the local mount file.
+3. If the sandbox uses different user and group IDs, replace the example IDs
+   with the values from your environment file.
+
+```json
+[
+  "/home/agent/.codex/skills/moshi-visuals:rw,noexec,nosuid,nodev,uid=501,gid=501,mode=0700,size=1m",
+  "/home/agent/.claude/skills/moshi-visuals:rw,noexec,nosuid,nodev,uid=501,gid=501,mode=0700,size=1m"
+]
+```
+
+The sandbox recreates these files at each start. The host directory stays empty.
+
 ## Camunda 8 development support
 
 The container has the toolchain needed for Camunda 8 development:
